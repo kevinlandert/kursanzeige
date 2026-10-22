@@ -22,12 +22,12 @@ struct RefreshButton: View {
                     label(isRefreshing ? "Lädt…" : "Aktualisieren")
                 }
             }
-            // A fixed height for the content, with or without the spinner.
-            // The spinner is higher than the text. Without this frame, the
-            // button and all below it move down during a refresh.
-            .frame(height: 32)
             .padding(.horizontal, 28)
-            .padding(.vertical, 18)
+            // A fixed height, with or without the spinner. The spinner is
+            // higher than the text. Without this frame, the button and all
+            // below it move down during a refresh. „Einstellungen“ has the
+            // same height.
+            .frame(height: Theme.topBarHeight)
             .background(Theme.action)
             .foregroundStyle(Theme.buttonText)
             .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius))

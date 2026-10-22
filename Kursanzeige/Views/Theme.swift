@@ -209,9 +209,10 @@ enum Theme {
     /// The height of the buttons of the top bar, and of „‹ Kurse“ in the
     /// settings.
     static let topBarHeight: CGFloat = 72
-    /// The gap between the buttons of the top bar. A wide gap makes a tap
-    /// on the wrong button less probable.
-    static let topBarButtonGap: CGFloat = 40
+    /// The gap between the buttons of the top bar. It is wider than
+    /// `bottomButtonSpacing`, so a tap on the wrong button is less probable.
+    /// A wider gap takes space from the time on a narrow screen.
+    static let topBarButtonGap: CGFloat = 24
     /// The gap under „Kurse“ and under the buttons, as in Schlagzeilen.
     static let titleLineSpacing: CGFloat = 6
     /// The height of the failure count under the buttons. One line of

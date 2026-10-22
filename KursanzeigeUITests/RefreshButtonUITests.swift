@@ -42,6 +42,23 @@ final class RefreshButtonUITests: XCTestCase {
         waitForLabel(beginningWith: "Aktualisieren", timeout: 120)
     }
 
+    /// On a narrow iPad, the time breaks after the weekday. A third line
+    /// pushes the table down. Only an iPad mini in portrait is narrow
+    /// enough to show a third line. One line of the time is 31.2 pt high.
+    func testUpdateLineTakesAtMostTwoLinesInPortrait() {
+        let startOrientation = XCUIDevice.shared.orientation
+        addTeardownBlock { XCUIDevice.shared.orientation = startOrientation }
+        XCUIDevice.shared.orientation = .portrait
+        let updateLine = app.staticTexts["updateLine"]
+
+        refreshButton.tap()
+        waitForLabel(beginningWith: "Lädt", timeout: 2)
+        waitForLabel(beginningWith: "Aktualisieren", timeout: 120)
+
+        XCTAssertTrue(updateLine.label.hasPrefix("Aktualisiert "), updateLine.label)
+        XCTAssertLessThan(updateLine.frame.height, 2.5 * 31.2)
+    }
+
     private var refreshButton: XCUIElement {
         app.buttons["refresh"]
     }

@@ -1,8 +1,8 @@
 import Foundation
 
-/// The time of the last refresh, under the title „Kurse“. The texts are
-/// the same as in Schlagzeilen. They always give the full date, so old
-/// prices never look new. They have no „am“ and „um“, to save space.
+/// The time of the last refresh, under the title „Kurse“. The texts
+/// always give the full date, so old prices never look new. The screen
+/// shows only the date and the time, to save space next to the buttons.
 /// The times are in Zurich.
 public enum UpdateTexts {
     public static let missingUpdate = "Noch nicht aktualisiert"
@@ -15,12 +15,12 @@ public enum UpdateTexts {
         return calendar
     }()
 
-    /// „Aktualisiert Freitag 16.10.26 14:27“.
+    /// „Freitag 16.10.26 14:27“.
     public static func updateLine(lastUpdate: Date?) -> String {
         guard let lastUpdate else { return missingUpdate }
         let style = Date.VerbatimFormatStyle(
             format: """
-                Aktualisiert \(weekday: .wide) \(day: .twoDigits).\(month: .twoDigits).\(year: .twoDigits) \
+                \(weekday: .wide) \(day: .twoDigits).\(month: .twoDigits).\(year: .twoDigits) \
                 \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)
                 """,
             locale: locale, timeZone: zurich, calendar: calendar
@@ -29,8 +29,9 @@ public enum UpdateTexts {
     }
 
     /// „Aktualisiert Freitag, 16. Oktober, 14 Uhr 27“ for VoiceOver.
-    /// VoiceOver reads „16.10.26“ as three numbers. A full hour has no
-    /// minutes: „9 Uhr“.
+    /// VoiceOver reads the label as an item of its own, so the label keeps
+    /// „Aktualisiert“. VoiceOver reads „16.10.26“ as three numbers. A full
+    /// hour has no minutes: „9 Uhr“.
     public static func updateLabel(lastUpdate: Date?) -> String {
         guard let lastUpdate else { return missingUpdate }
         let style = Date.VerbatimFormatStyle(

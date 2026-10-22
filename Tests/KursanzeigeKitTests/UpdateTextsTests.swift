@@ -2,23 +2,23 @@ import Foundation
 import Testing
 @testable import KursanzeigeKit
 
-/// The time of the last refresh, under the title „Kurse“. The text is
-/// the same as in Schlagzeilen. 16 October 2026 is a Friday.
+/// The time of the last refresh, under the title „Kurse“. The screen
+/// shows only the date and the time. 16 October 2026 is a Friday.
 @Suite("Update texts")
 struct UpdateTextsTests {
     @Test("the update line gives the weekday, the date and the time in Zurich")
     func updateLineGivesWeekdayDateAndTime() {
-        #expect(UpdateTexts.updateLine(lastUpdate: createDate("2026-10-16T12:27:00Z")) == "Aktualisiert Freitag 16.10.26 14:27")
+        #expect(UpdateTexts.updateLine(lastUpdate: createDate("2026-10-16T12:27:00Z")) == "Freitag 16.10.26 14:27")
     }
 
     @Test("the update line has two digits for the day and the month")
     func updateLineHasTwoDigits() {
-        #expect(UpdateTexts.updateLine(lastUpdate: createDate("2027-03-05T08:04:00Z")) == "Aktualisiert Freitag 05.03.27 09:04")
+        #expect(UpdateTexts.updateLine(lastUpdate: createDate("2027-03-05T08:04:00Z")) == "Freitag 05.03.27 09:04")
     }
 
     @Test("an update after midnight in Zurich has the date of Zurich")
     func updateAfterMidnightHasZurichDate() {
-        #expect(UpdateTexts.updateLine(lastUpdate: createDate("2026-10-15T22:05:00Z")) == "Aktualisiert Freitag 16.10.26 00:05")
+        #expect(UpdateTexts.updateLine(lastUpdate: createDate("2026-10-15T22:05:00Z")) == "Freitag 16.10.26 00:05")
     }
 
     @Test("without an update the line says that no update was made")

@@ -14,13 +14,20 @@ final class SettingsUITests: XCTestCase {
     }
 
     /// The same place as in Schlagzeilen: „Einstellungen“ is the rightmost button.
-    func testSettingsButtonIsRightOfRefreshWithWideGap() {
+    /// The gap is wider than the gap of the bottom buttons. Thus a tap
+    /// on the wrong button is less probable.
+    func testSettingsButtonIsRightOfRefreshWithGap() {
         let settingsButton = app.buttons["settingsButton"]
         let refreshButton = app.buttons["refresh"]
 
         XCTAssertEqual(settingsButton.label, "Einstellungen")
-        XCTAssertGreaterThanOrEqual(settingsButton.frame.minX - refreshButton.frame.maxX, 40)
+        XCTAssertEqual(settingsButton.frame.minX - refreshButton.frame.maxX, 24, accuracy: 1)
         XCTAssertEqual(settingsButton.frame.midY, refreshButton.frame.midY, accuracy: 1)
+    }
+
+    func testTopBarButtonsHaveSameHeight() {
+        XCTAssertEqual(app.buttons["refresh"].frame.height, 72, accuracy: 1)
+        XCTAssertEqual(app.buttons["settingsButton"].frame.height, 72, accuracy: 1)
     }
 
     func testBackButtonClosesSettings() {
