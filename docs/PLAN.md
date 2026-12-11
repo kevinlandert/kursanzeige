@@ -21,7 +21,7 @@ Rules that all work follows:
 
 ## Current state
 
-As of 2026-12-07. The last commit is from 2026-10-22.
+As of 2026-12-11.
 
 Each push to `main` builds in Xcode Cloud and goes to TestFlight. The
 app has these parts:
@@ -34,21 +34,14 @@ app has these parts:
   „Aktualisieren“ and „Einstellungen“, as in Schlagzeilen.
 - Chart page: 1 month, 3 months, 1 year and 5 years. A thick line in
   the color of the change, thinned to at most 75 points. A swipe or
-  the bottom buttons step to the next chart.
+  the bottom buttons step to the next chart. The change of the range
+  goes below the chart, or left of it in a low space as in landscape.
 - Read aloud: the table and the chart page. AirPods, the lock screen
   and VoiceOver control it.
 - Settings: appearance, speech rate, the columns that the voice reads,
   and the list of instruments per group.
 - Data: daily closes from the unofficial Yahoo Finance chart endpoint,
   with retry and a local cache.
-
-Work in progress, not committed:
-
-- In a low space, the change of the chart page goes left of the chart
-  (`ChartArrangement`). In portrait it stays below the chart.
-- The chart title line has no empty space over the accents and under
-  the deepest letters. The range buttons thus come nearer.
-- `ChartArrangementTests` and `ChartLayoutUITests` test this.
 
 No box in `docs/device-checks.md` is ticked yet.
 
@@ -70,7 +63,7 @@ Each milestone is done only when its gate passes.
 - [x] **4. Same look and use as Schlagzeilen** — bottom bar, landscape,
   settings page, top bar with „Kurse“ and the refresh time.
   Gate: the UI tests pass on the iOS 27 simulator.
-- [ ] **5. Chart page layout in landscape** — the change left of the
+- [x] **5. Chart page layout in landscape** — the change left of the
   chart, the title line trimmed.
   Gate: `ChartArrangementTests` and `ChartLayoutUITests` pass. A
   screenshot on the iPad Pro 13-inch shows no overlap, also with
@@ -113,6 +106,10 @@ No milestones come after milestone 6 for now (2026-12-07).
   use row numbers.
 - **Chart in one layout for both orientations.** The reader chose it from
   three mockups. The chart keeps a ratio from 1.5 to 2 (`ChartShape`).
+- **Change of the range at the side in a low space.** `ChartArrangement`
+  puts the change below or left of the chart, at the place that gives
+  the larger chart. Below the chart, the change took height that the
+  chart needs in landscape (2026-12-11).
 - **Speech rate.** 0.91, 1.0 or 1.1 times the default rate. „Normal“ is 1.0.
 - **Full screen only.** The app does not take part in Split View, because
   the table needs the full width.
@@ -122,3 +119,6 @@ No milestones come after milestone 6 for now (2026-12-07).
 - To investigate: when does the TestFlight build stop working on the
   iPad of the reader? A TestFlight build probably expires 90 days after
   its upload. Find out how to keep a working build on the iPad.
+- On a screen 744 pt high in landscape, the current price label almost
+  touches the low label of the chart. Is the gap large enough on the
+  iPad of the reader? A screenshot from that iPad can tell.

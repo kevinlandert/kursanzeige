@@ -7,18 +7,19 @@ import KursanzeigeKit
 /// value labeled directly on the right-hand axis -- large and bold, since
 /// this app is for someone with low vision -- plus the current value in
 /// the same color as the line (label only, no line of its own). Near the
-/// high or low, the current value label moves away. Below the chart, a
-/// bold line shows the percent change across the whole shown range. The
-/// line, the current value and the change are green for a rise and red
-/// for a fall, in the same color, so the direction shows three times. It shows the price
+/// high or low, the current value label moves away. A bold line shows the
+/// percent change across the whole shown range. The line, the current
+/// value and the change are green for a rise and red for a fall, in the
+/// same color, so the direction shows three times. It shows the price
 /// history of the last "Aktualisieren", so it opens without a network.
 /// The currency of a stock, an ETF or a future shows next to the title.
 ///
 /// Portrait and landscape have the same order: the title line, the range
-/// buttons, the chart and the change. The title line has a fixed height,
-/// so a long name or a missing currency never moves the buttons. The
-/// chart keeps a ratio from 1.5 to 2 (see `ChartShape`), so a move looks
-/// about as steep in both orientations. The change follows right below it.
+/// buttons and the chart. The title line has a fixed height, so a long
+/// name or a missing currency never moves the buttons. The chart keeps a
+/// ratio from 1.5 to 2 (see `ChartShape`), so a move looks about as steep
+/// in both orientations. The change goes below the chart, or left of it
+/// in a low space (see `ChartArrangement`).
 struct InstrumentChartView: View {
     let viewModel: InstrumentChartViewModel
     let onSelectRange: (ChartRange) -> Void
@@ -26,17 +27,29 @@ struct InstrumentChartView: View {
     private var group: MarketGroup { viewModel.instrument.group }
 
     var body: some View {
-        VStack(spacing: 16) {
-            header
-                .frame(height: Theme.chartTitleRowHeight, alignment: .leading)
+        VStack(spacing: 0) {
+            titleLine
+                .padding(.bottom, Theme.chartTitleGap)
             rangeSelector
+                .padding(.bottom, Theme.chartAreaSpacing)
             chartArea
         }
-        .padding(Theme.pageMargin)
+        .padding(.horizontal, Theme.chartPageMargin)
+        .padding(.vertical, Theme.pageMargin)
         .background(Theme.background)
         // Keyed by the instrument, so a new instrument also gets its fetch
         // if a caller swaps the view model without a new view identity.
         .task(id: viewModel.id) { await viewModel.load() }
+    }
+
+    /// The header in one line of the title font, without the empty space
+    /// over the accents and under the deepest letters. A smaller long name
+    /// stays at the bottom of the line.
+    private var titleLine: some View {
+        header
+            .frame(height: Theme.chartTitleLineHeight, alignment: .bottomLeading)
+            .padding(.top, -Theme.chartTitleTopTrim)
+            .padding(.bottom, -Theme.chartTitleBottomTrim)
     }
 
     /// The currency follows the name on the same line. A long name gets
@@ -51,23 +64,45 @@ struct InstrumentChartView: View {
         }
     }
 
-    /// The chart in the size of `ChartShape`, centered, with the change
-    /// below it. The free space goes below the change.
+    /// The chart and the change at the place that gives the larger chart.
     private var chartArea: some View {
         GeometryReader { geometry in
-            let size = ChartShape.fit(
+            let arrangement = ChartArrangement.fit(
                 width: geometry.size.width,
-                height: geometry.size.height - Theme.chartRangeChangeHeight - Theme.chartAreaSpacing
+                height: geometry.size.height,
+                change: ChartSize(width: Theme.chartRangeChangeWidth, height: Theme.chartRangeChangeHeight),
+                spacing: Theme.chartAreaSpacing
             )
-            VStack(spacing: Theme.chartAreaSpacing) {
-                content
-                    .frame(width: size.width, height: size.height)
-                rangeChangeLabel
-                    .frame(height: Theme.chartRangeChangeHeight)
-                Spacer(minLength: 0)
+            switch arrangement.placement {
+            case .below: chartWithChangeBelow(size: arrangement.chartSize)
+            case .beside: chartWithChangeBeside(size: arrangement.chartSize)
             }
-            .frame(maxWidth: .infinity)
         }
+    }
+
+    /// The chart, centered, with the change below it. The free space goes
+    /// below the change.
+    private func chartWithChangeBelow(size: ChartSize) -> some View {
+        VStack(spacing: Theme.chartAreaSpacing) {
+            content
+                .frame(width: size.width, height: size.height)
+            rangeChangeLabel
+                .frame(height: Theme.chartRangeChangeHeight)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The change left of the chart, at its middle height. The two are
+    /// centered, and the change sits near the chart.
+    private func chartWithChangeBeside(size: ChartSize) -> some View {
+        HStack(alignment: .center, spacing: Theme.chartAreaSpacing) {
+            rangeChangeLabel
+                .frame(width: Theme.chartRangeChangeWidth, alignment: .trailing)
+            content
+                .frame(width: size.width, height: size.height)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     /// The direction over the shown range: a rise, a fall or no change.
@@ -81,6 +116,8 @@ struct InstrumentChartView: View {
             .foregroundStyle(Theme.text)
             .lineLimit(1)
             .minimumScaleFactor(0.4)
+            // Only a long name gets smaller. The height of the line does not shrink it.
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("chartTitle")
     }
 
@@ -151,6 +188,7 @@ struct InstrumentChartView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .accessibilityLabel("Veränderung über den gewählten Zeitraum: \(Formatting.percent(percent))")
+                .accessibilityIdentifier("chartRangeChange")
         }
     }
 
@@ -180,6 +218,8 @@ struct InstrumentChartView: View {
         }
         .chartXScale(range: .plotDimension(padding: Theme.chartLineInset))
         .chartYScale(domain: yAxisDomain)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("chartPlot")
     }
 
     /// A faint, regular grid, so a point in between is easier to place.

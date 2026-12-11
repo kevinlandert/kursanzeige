@@ -62,6 +62,11 @@ enum Theme {
         Font.custom(fontFamily, fixedSize: size).weight(weight)
     }
 
+    /// The app font as a `UIFont`, to measure its line.
+    private static func lineFont(size: CGFloat) -> UIFont {
+        UIFont(descriptor: UIFontDescriptor(fontAttributes: [.family: fontFamily]), size: size)
+    }
+
     static let nameFontSize: CGFloat = 30
     static let nameFont = font(size: nameFontSize)
     static let valueFont = font(size: 30).monospacedDigit()
@@ -81,7 +86,18 @@ enum Theme {
     static let chartAxisFont = font(size: 46, weight: .heavy).monospacedDigit()
     /// The instrument name. A long name shrinks to one line, so the chart
     /// keeps its height.
-    static let chartTitleFont = font(size: 128)
+    static let chartTitleFontSize: CGFloat = 116
+    static let chartTitleFont = font(size: chartTitleFontSize)
+    /// The highest accent („É“) and the deepest letter („g“) of the font,
+    /// as parts of the font size.
+    private static let accentHeightShare: CGFloat = 0.88
+    private static let descenderDepthShare: CGFloat = 0.21
+    /// The empty space of the font over the highest accent and under the
+    /// deepest letter. The title line removes it, so the range buttons come nearer.
+    static let chartTitleTopTrim = max(0, lineFont(size: chartTitleFontSize).ascender - chartTitleFontSize * accentHeightShare)
+    static let chartTitleBottomTrim = max(0, -lineFont(size: chartTitleFontSize).descender - chartTitleFontSize * descenderDepthShare)
+    /// One line of `chartTitleFont`, before the trim.
+    static let chartTitleLineHeight = lineFont(size: chartTitleFontSize).lineHeight
     /// The currency next to the title. Half the title size: the name
     /// stays the main text.
     static let chartCurrencyFont = font(size: 64)
@@ -110,12 +126,17 @@ enum Theme {
     /// low label, as a part of the high-low range. A label nearer to them
     /// moves away. The labels are large, so they need a wide gap.
     static let chartCurrentPriceLabelGapShare: Double = 0.16
-    /// The fixed height of the title line, one line of `chartTitleFont`.
-    /// Thus a long name or a missing currency never moves the range buttons.
-    static let chartTitleRowHeight: CGFloat = 150
+    /// The gap between the deepest letter of the title and the range buttons.
+    static let chartTitleGap: CGFloat = 8
     /// One line of `chartRangeChangeFont`, so the chart knows its space.
     static let chartRangeChangeHeight: CGFloat = 100
+    /// The width of the change left of the chart. A longer change gets
+    /// smaller. „+63.9 %“ needs about 310 pt.
+    static let chartRangeChangeWidth: CGFloat = 340
     static let chartAreaSpacing: CGFloat = 16
+    /// The side margin of the chart page. It is the same as the margin of
+    /// the bottom buttons, so the edges of the page are in line.
+    static let chartPageMargin: CGFloat = bottomBarHorizontalPadding
     /// The bar at the bottom of the table and the chart page: a 3 pt rule
     /// over it, the status line, and four buttons, as in Schlagzeilen.
     static let bottomBarRuleWidth: CGFloat = 3
@@ -150,11 +171,7 @@ enum Theme {
     static let pageTitleFont = font(size: pageTitleFontSize)
     /// The space to remove over and under „Kurse“, so its line is as high
     /// as the font size. The font has a higher line. The glyphs stay visible.
-    static let pageTitleTrim: CGFloat = {
-        let descriptor = UIFontDescriptor(fontAttributes: [.family: fontFamily])
-        let lineHeight = UIFont(descriptor: descriptor, size: pageTitleFontSize).lineHeight
-        return max(0, lineHeight - pageTitleFontSize) / 2
-    }()
+    static let pageTitleTrim = max(0, lineFont(size: pageTitleFontSize).lineHeight - pageTitleFontSize) / 2
     static let progressFont = font(size: 22)
 
     /// The settings page: cards as in Schlagzeilen, with large buttons
